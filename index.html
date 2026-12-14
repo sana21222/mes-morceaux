@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes morceaux de piano</title>
 <meta name="claude:search" content="Un carnet de progression pour apprendre le piano : on ajoute les morceaux qu'on travaille et on les coche quand ils sont appris. Avec niveaux, série de jours de pratique et petit son quand on coche. Ressemble à une to-do list ou un habit tracker dédié à la musique.">
-<meta name="theme-color" content="#f2cdd8">
+<meta name="theme-color" content="#432b21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Piano">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,8 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5ece2,#1c1512);--ink:light-dark(#3e2a21,#f3e6da);--mute:light-dark(#8c7366,#b59f92);--line:light-dark(#e6d6c7,#3a2c26);--card:light-dark(#fffaf4,#271d19);--red:light-dark(#d06a8e,#f08fb1);--redsoft:light-dark(#f8dde6,#4a2331);--hero:light-dark(#f2cdd8,#3a2330);--heroink:light-dark(#3e2a21,#f8e8ee);--heromute:light-dark(#7d5a5f,#d7b6c2);--track:light-dark(#fff3f6,#2a1820)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#5b3e31;--ink:#f6e9dc;--mute:#d2b8a6;--line:#7a5646;--card:#6b4a3b;--red:#c9966e;--redsoft:#80594a;--hero:#432b21;--heroink:#f6e9dc;--heromute:#d2b8a6;--track:#5b3e31}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
@@ -66,7 +65,7 @@ button{cursor:pointer}
 .d.on i{background:var(--red);border-color:var(--red)}
 .d.today{color:var(--ink);font-weight:600}
 .play{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--red);color:var(--red);background:transparent;font-weight:700}
-.play.done{background:var(--red);color:#fff}
+.play.done{background:var(--red);color:#3a2419}
 </style>
 <section class="practice">
  <div class="wrap">
@@ -80,7 +79,7 @@ main{padding:20px 0 60px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
 .add input{min-height:50px;padding:0 16px;font-size:16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
 .add input:focus,.add2 input:focus{border-color:var(--red);outline:0}
-.add button{min-height:50px;padding:0 22px;border:0;border-radius:16px;font-weight:800!important;background:var(--red);color:#fff;font-weight:600}
+.add button{min-height:50px;padding:0 22px;border:0;border-radius:16px;font-weight:800!important;background:var(--red);color:#3a2419;font-weight:600}
 .add2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:22px}
 .add2 input{min-height:46px;padding:0 16px;font-size:16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
@@ -197,7 +196,7 @@ function render(){
   $('#list').innerHTML=`<li class="empty">Aucun morceau pour l'instant. Ajoute celui que tu travailles, ou pioche une idée :<div class="sugg">${SUGG.map((s,i)=>`<button data-sg="${i}">+ ${esc(s[0])}</button>`).join('')}</div></li>`;return}
  if(!L.length){$('#list').innerHTML=`<li class="empty">Rien dans cette catégorie.</li>`;return}
  $('#list').innerHTML=L.map(s=>`<li class="song ${s.st}" data-id="${esc(s.id)}">
-  <button class="chk" data-a="check" aria-label="${s.st==='learned'?'Marquer comme pas encore appris':'Marquer comme appris'}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button class="chk" data-a="check" aria-label="${s.st==='learned'?'Marquer comme pas encore appris':'Marquer comme appris'}"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2419" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   <div><div class="t">${esc(s.title)}</div><div class="meta">${[s.author].filter(Boolean).map(esc).join(' · ')}${s.st==='learned'&&s.done?' · appris le '+esc(new Date(s.done).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})):''}</div></div>
   <div class="acts">${s.st!=='learned'?`<button class="pill" data-a="doing">${s.st==='doing'?'En cours':'Commencer'}</button>`:''}<button class="ic" data-a="del" aria-label="Supprimer">✕</button></div>
  </li>`).join('');
