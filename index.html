@@ -198,6 +198,12 @@ else{const n=Date.now();S.songs=[
  {id:'s_jepenseatoi',title:'Je pense à toi',author:'Guy2Bezbar',st:'todo',t:n+3}];
  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const PRESET=[{"id": "s_drowninglove", "title": "Drowning Love", "author": "", "st": "todo"}, {"id": "s_merrygoroundoflifelechat", "title": "Merry-Go-Round of Life (Le Château ambulant)", "author": "Joe Hisaishi", "st": "todo"}, {"id": "s_passacaglia", "title": "Passacaglia", "author": "Handel / Halvorsen", "st": "todo"}, {"id": "s_idea22", "title": "Idea 22", "author": "Gibran Alcocer", "st": "todo"}, {"id": "s_loveisintheair", "title": "Love Is in the Air", "author": "", "st": "todo"}, {"id": "s_maisjetaime", "title": "Mais je t'aime", "author": "Camille Lellouche", "st": "todo"}, {"id": "s_succession", "title": "Succession", "author": "Nicholas Britell", "st": "todo"}, {"id": "s_congratulations", "title": "Congratulations", "author": "Mac Miller", "st": "todo"}, {"id": "s_jetelaisseraidesmots", "title": "Je te laisserai des mots", "author": "Patrick Watson", "st": "todo"}, {"id": "s_raindance", "title": "Raindance", "author": "Dave & Tems", "st": "todo"}, {"id": "s_cinderella", "title": "Cinderella", "author": "Mac Miller", "st": "todo"}, {"id": "s_mrmagic", "title": "Mr Magic", "author": "", "st": "todo"}];
+{let seen=[];try{seen=JSON.parse(localStorage.getItem(LS+'-seen')||'[]')}catch(e){}
+ const ids=new Set(S.songs.map(x=>x.id));let n=Date.now(),ch=false;
+ PRESET.forEach((p,i)=>{if(seen.includes(p.id))return;seen.push(p.id);if(!ids.has(p.id)){S.songs.push({...p,t:n+i});ch=true}});
+ try{localStorage.setItem(LS+'-seen',JSON.stringify(seen))}catch(e){};if(ch)saveLocal()}
+
 
 /* ---------- son ---------- */
 let ac=null;
