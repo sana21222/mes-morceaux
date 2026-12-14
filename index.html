@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes morceaux de piano</title>
+<meta name="claude:search" content="Un carnet de progression pour apprendre le piano : on ajoute les morceaux qu'on travaille et on les coche quand ils sont appris. Avec niveaux, série de jours de pratique et petit son quand on coche. Ressemble à une to-do list ou un habit tracker dédié à la musique.">
+<meta name="theme-color" content="#111114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piano">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#111114,#f3f1ec);--mute:light-dark(#6b6b72,#a09fa6);--line:light-dark(#e6e4e0,#26262b);--card:light-dark(#f6f5f2,#18181c);--red:light-dark(#c8102e,#ff4d5e);--redsoft:light-dark(#fbe7ea,#3a1218);--key:light-dark(#fffdf8,#f3f1ec);--keyb:#141416}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:#111114;color:#f3f1ec;padding:22px 0 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(32px,8vw,48px)}
+.lvl{font-size:14px;color:#c9c7c0}
+.lvl b{color:#fff;font-weight:600}
+.stats{display:flex;gap:22px;margin:14px 0 18px;flex-wrap:wrap}
+.stat .n{font:700 30px/1 Inter,sans-serif}
+.stat .l{font-size:13px;color:#a9a7a0}
+.bar{height:6px;background:#2b2b30;border-radius:9px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
+.next{font-size:13px;color:#a9a7a0;padding-bottom:22px}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <h1>Mes morceaux</h1>
+   <div class="lvl">Niveau <b id="lvlN">1</b> · <b id="lvlName">Premières notes</b></div>
+  </div>
+  <div class="stats">
+   <div class="stat"><div class="n" id="sLearned">0</div><div class="l">appris</div></div>
+   <div class="stat"><div class="n" id="sDoing">0</div><div class="l">en cours</div></div>
+   <div class="stat"><div class="n" id="sStreak">0</div><div class="l">jours d'affilée</div></div>
+  </div>
+  <div class="bar"><i id="xp"></i></div>
+  <div class="next" id="nextTxt">Coche ton premier morceau appris.</div>
+ </div>
+</header>
+
+<style>
+.practice{background:var(--card);border-bottom:1px solid var(--line)}
+.practice .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.week{display:flex;gap:8px}
+.d{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.d i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}
+.d.on i{background:var(--red);border-color:var(--red)}
+.d.today{color:var(--ink);font-weight:600}
+.play{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.play.done{background:var(--ink);color:var(--bg)}
+</style>
+<section class="practice">
+ <div class="wrap">
+  <div class="week" id="week"></div>
+  <button class="play" id="playBtn">J'ai joué aujourd'hui</button>
+ </div>
+</section>
+
+<style>
+main{padding:22px 0 60px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.add input{min-height:48px;padding:0 14px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.add input:focus{border-color:var(--ink);outline:0}
+.add button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
+.add2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:22px}
+.add2 input{min-height:44px;padding:0 12px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.song{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);background:transparent;display:grid;place-items:center;padding:0;transition:all .2s}
+.chk svg{width:22px;height:22px;opacity:0;transition:opacity .2s}
+.song.learned .chk{background:var(--red);border-color:var(--red)}
+.song.learned .chk svg{opacity:1}
+.song.doing .chk{border-color:var(--red);border-style:dashed}
+.t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.song.learned .t{color:var(--mute)}
+.meta{font-size:13px;color:var(--mute)}
+.acts{display:flex;gap:2px}
+.ic{width:40px;height:44px;border:0;background:transparent;border-radius:10px;color:var(--mute);font-size:13px;font-weight:600}
+.ic:hover{background:var(--card);color:var(--ink)}
+.pill{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:600;color:var(--mute)}
+.song.doing .pill{background:var(--redsoft);color:var(--red);border-color:transparent}
+.empty{padding:26px 0;color:var(--mute)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sugg button{min-height:40px;padding:0 14px;border-radius:99px;border:1px dashed var(--mute);background:transparent;font-size:14px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:9;max-width:calc(100% - 24px);font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:transparent;border:0;color:var(--red);font-weight:700;min-height:36px}
+.sync{font-size:12px;color:var(--mute);margin-top:26px}
+.burst{position:fixed;pointer-events:none;z-index:8;font-size:22px;color:var(--red);animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-90px) rotate(var(--r));opacity:0}}
+</style>
+<main>
+ <div class="wrap">
+  <form class="add" id="addForm" autocomplete="off">
+   <input id="title" placeholder="Nouveau morceau (ex. Clair de lune)" aria-label="Titre du morceau" maxlength="80">
+   <button type="submit">Ajouter</button>
+  </form>
+  <div class="add2">
+   <input id="author" placeholder="Compositeur / artiste" aria-label="Compositeur" maxlength="60">
+  </div>
+  <div class="tabs" id="tabs">
+   <button data-f="all" aria-pressed="true">Tous</button>
+   <button data-f="doing" aria-pressed="false">En cours</button>
+   <button data-f="todo" aria-pressed="false">À apprendre</button>
+   <button data-f="learned" aria-pressed="false">Appris</button>
+  </div>
+  <ul class="list" id="list"></ul>
+  <div class="sync">Tes morceaux sont enregistrés sur cet appareil.</div>
+ </div>
+</main>
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="undo">Annuler</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const LV=[[0,'Premières notes'],[1,'Débutant·e'],[3,'Apprenti·e'],[5,'Pianiste du dimanche'],[8,'Pianiste du salon'],[12,'Interprète'],[20,'Concertiste'],[30,'Virtuose']];
+const SUGG=[['Comptine d\'un autre été','Yann Tiersen'],['All of Me','John Legend'],['River Flows in You','Yiruma'],['Gymnopédie n°1','Satie'],['Clair de lune','Debussy'],['Experience','Ludovico Einaudi'],['Hallelujah','Leonard Cohen'],['Nuvole Bianche','Ludovico Einaudi']];
+const LS='piano-tracker-v1';
+
+let S={songs:[],days:[]};
+let filter='all',undoFn=null,toastT=0;
+
+let raw=null;try{raw=localStorage.getItem(LS)}catch(e){}
+if(raw){try{const o=JSON.parse(raw);S.songs=o.songs||[];S.days=o.days||[]}catch(e){}}
+else{const n=Date.now();S.songs=[
+ {id:'s_furelise',title:'Lettre à Élise',author:'Beethoven',st:'learned',t:n,done:n},
+ {id:'s_someonelikeyou',title:'Someone Like You',author:'Adele',st:'learned',t:n+1,done:n+1},
+ {id:'s_lalaland',title:'La La Land',author:'Justin Hurwitz',st:'todo',t:n+2},
+ {id:'s_jepenseatoi',title:'Je pense à toi',author:'Guy2Bezbar',st:'todo',t:n+3}];
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- son ---------- */
+let ac=null;
+function tone(f,t=0,d=.5){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.22,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
+const hz=m=>440*2**((m-69)/12);
+const WHITE=[60,62,64,65,67,69,71,72,74,76,77,79,81,83];
+function fanfare(){[60,64,67,72].forEach((m,i)=>tone(hz(m),i*.09,.6))}
+
+
+/* ---------- calculs ---------- */
+function streak(){
+ const set=new Set(S.days);let d=new Date(),n=0;
+ if(!set.has(dkey(d)))d.setDate(d.getDate()-1);
+ while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+ return n;
+}
+function level(n){let i=0;LV.forEach((l,k)=>{if(n>=l[0])i=k});return i}
+
+/* ---------- rendu ---------- */
+function render(){
+ const learned=S.songs.filter(s=>s.st==='learned').length;
+ const doing=S.songs.filter(s=>s.st==='doing').length;
+ $('#sLearned').textContent=learned;$('#sDoing').textContent=doing;$('#sStreak').textContent=streak();
+ const li=level(learned);
+ $('#lvlN').textContent=li+1;$('#lvlName').textContent=LV[li][1];
+ const nx=LV[li+1];
+ if(nx){const a=LV[li][0],p=(learned-a)/(nx[0]-a)*100;$('#xp').style.width=p+'%';
+  const r=nx[0]-learned;$('#nextTxt').textContent=learned===0?'Coche ton premier morceau appris.':`Encore ${r} morceau${r>1?'x':''} pour devenir « ${nx[1]} ».`}
+ else{$('#xp').style.width='100%';$('#nextTxt').textContent='Niveau maximum. Bravo, virtuose !'}
+
+ const days=['L','M','M','J','V','S','D'],set=new Set(S.days);let w='';
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);
+  w+=`<div class="d${set.has(k)?' on':''}${i===0?' today':''}"><i></i>${days[(d.getDay()+6)%7]}</div>`}
+ $('#week').innerHTML=w;
+ const done=set.has(today());const pb=$('#playBtn');pb.classList.toggle('done',done);pb.textContent=done?'Joué aujourd\'hui ✓':'J\'ai joué aujourd\'hui';
+
+ const order={doing:0,todo:1,learned:2};
+ let L=S.songs.filter(s=>filter==='all'||s.st===filter).sort((a,b)=>order[a.st]-order[b.st]||(b.t||0)-(a.t||0));
+ if(!S.songs.length){
+  $('#list').innerHTML=`<li class="empty">Aucun morceau pour l'instant. Ajoute celui que tu travailles, ou pioche une idée :<div class="sugg">${SUGG.map((s,i)=>`<button data-sg="${i}">+ ${esc(s[0])}</button>`).join('')}</div></li>`;return}
+ if(!L.length){$('#list').innerHTML=`<li class="empty">Rien dans cette catégorie.</li>`;return}
+ $('#list').innerHTML=L.map(s=>`<li class="song ${s.st}" data-id="${esc(s.id)}">
+  <button class="chk" data-a="check" aria-label="${s.st==='learned'?'Marquer comme pas encore appris':'Marquer comme appris'}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <div><div class="t">${esc(s.title)}</div><div class="meta">${[s.author].filter(Boolean).map(esc).join(' · ')}${s.st==='learned'&&s.done?' · appris le '+esc(new Date(s.done).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})):''}</div></div>
+  <div class="acts">${s.st!=='learned'?`<button class="pill" data-a="doing">${s.st==='doing'?'En cours':'Commencer'}</button>`:''}<button class="ic" data-a="del" aria-label="Supprimer">✕</button></div>
+ </li>`).join('');
+}
+
+/* ---------- stockage ---------- */
+function persistSong(s){saveLocal();}
+function removeSong(id){saveLocal();}
+function persistDays(){saveLocal();}
+
+/* ---------- actions ---------- */
+function addSong(title,author,lvl){
+ title=title.trim();if(!title)return;
+ const s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,author:(author||'').trim(),lvl:+lvl||2,st:'todo',t:Date.now()};
+ S.songs.push(s);persistSong(s);render();
+}
+function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const b=document.createElement('span');b.className='burst';b.textContent=['♪','♫','♩'][i%3];b.style.left=(r.left+r.width/2+(Math.random()*60-30))+'px';b.style.top=(r.top)+'px';b.style.setProperty('--r',(Math.random()*60-30)+'deg');document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}}
+function toast(msg,fn){$('#toastTxt').textContent=msg;undoFn=fn;$('#undo').style.display=fn?'':'none';$('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
+function markPlayed(){if(!S.days.includes(today())){S.days.push(today());persistDays()}}
+
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();addSong($('#title').value,$('#author').value);$('#title').value='';$('#author').value='';$('#title').focus()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#playBtn').addEventListener('click',()=>{
+ if(S.days.includes(today())){S.days=S.days.filter(d=>d!==today());persistDays();render();return}
+ markPlayed();tone(hz(67));tone(hz(72),.1);render();const n=streak();toast(n>1?`${n} jours d'affilée, continue !`:'Séance notée. À demain !');
+});
+$('#undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('show')});
+$('#list').addEventListener('click',e=>{
+ const sg=e.target.closest('[data-sg]');if(sg){const s=SUGG[+sg.dataset.sg];addSong(s[0],s[1],2);return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const id=b.closest('.song').dataset.id,s=S.songs.find(x=>x.id===id);if(!s)return;
+ const a=b.dataset.a;
+ if(a==='check'){
+  if(s.st==='learned'){s.st='doing';delete s.done}
+  else{const before=S.songs.filter(x=>x.st==='learned').length;s.st='learned';s.done=Date.now();markPlayed();burst(b);fanfare();
+   const after=before+1;const lb=level(before),la=level(after);
+   toast(la>lb?`Niveau ${la+1} : ${LV[la][1]} !`:`« ${s.title} » appris !`);}
+  persistSong(s);render();
+ }else if(a==='doing'){s.st=s.st==='doing'?'todo':'doing';persistSong(s);render()}
+ else if(a==='del'){const copy={...s};S.songs=S.songs.filter(x=>x.id!==id);removeSong(id);render();
+  toast(`« ${s.title} » supprimé`,()=>{S.songs.push(copy);persistSong(copy);render()})}
+});
+
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
