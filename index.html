@@ -40,10 +40,11 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
 .next{font-size:14px;color:var(--heromute);padding-bottom:22px}
 </style>
+<div class="view on" id="v-home">
 <header class="hero">
  <div class="wrap">
   <div class="top">
-   <h1>Mes morceaux</h1>
+   <h1>Mon piano</h1>
    <div class="lvl">Niveau <b id="lvlN">1</b> · <b id="lvlName">Premières notes</b></div>
   </div>
   <div class="stats">
@@ -73,6 +74,25 @@ button{cursor:pointer}
   <button class="play" id="playBtn">J'ai joué aujourd'hui</button>
  </div>
 </section>
+<style>
+.now{max-width:760px;margin:16px auto 0;padding:0 18px}
+.now .box{background:var(--card);border-radius:22px;box-shadow:0 2px 0 var(--line);padding:18px}
+.now h2{font-size:24px;margin-bottom:8px}
+.now ul{list-style:none;margin:0;padding:0}
+.now li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.now .go{margin-top:10px;width:100%;min-height:46px;border:0;border-radius:99px;background:var(--red);color:#fff;font-weight:700}
+.last{margin-top:14px;color:var(--mute);font-size:14px}
+</style>
+<section class="now">
+ <div class="box">
+  <h2 id="nowT">À travailler</h2>
+  <ul id="nowL"></ul>
+  <button class="go" id="goList">Voir tous mes morceaux</button>
+  <div class="last" id="last"></div>
+ </div>
+</section>
+</div>
 
 <style>
 main{padding:20px 0 60px}
@@ -110,15 +130,21 @@ main{padding:20px 0 60px}
 .burst{position:fixed;pointer-events:none;z-index:8;font-size:22px;color:var(--red);animation:up 1s ease-out forwards}
 @keyframes up{to{transform:translateY(-90px) rotate(var(--r));opacity:0}}
 </style>
-<main>
+<style>
+.view{display:none}.view.on{display:block}
+.ph{padding:28px 0 6px}.ph h1{font-size:clamp(34px,8vw,46px);font-style:italic}.ph p{margin:6px 0 0;color:var(--mute)}
+.ideas{margin-top:26px}.ideas h2{font-size:24px;margin-bottom:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mute);border-radius:14px}
+.nav svg{width:24px;height:24px}
+.nav button[aria-current=page]{color:var(--ink);background:var(--redsoft)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+</style>
+<main class="view" id="v-list">
  <div class="wrap">
-  <form class="add" id="addForm" autocomplete="off">
-   <input id="title" placeholder="Nouveau morceau" aria-label="Titre du morceau" maxlength="80">
-   <button type="submit">Ajouter</button>
-  </form>
-  <div class="add2">
-   <input id="author" placeholder="Compositeur / artiste" aria-label="Compositeur" maxlength="60">
-  </div>
+  <div class="ph"><h1>Mes morceaux</h1><p id="listSub"></p></div>
+
   <div class="tabs" id="tabs">
    <button data-f="all" aria-pressed="true">Tous</button>
    <button data-f="doing" aria-pressed="false">En cours</button>
@@ -129,6 +155,24 @@ main{padding:20px 0 60px}
   <div class="sync">Tes morceaux sont enregistrés sur cet appareil.</div>
  </div>
 </main>
+<main class="view" id="v-add">
+ <div class="wrap">
+  <div class="ph" style="padding-bottom:18px"><h1>Ajouter</h1><p>Un morceau que tu veux apprendre ou que tu travailles déjà.</p></div>
+  <form class="add" id="addForm" autocomplete="off">
+   <input id="title" placeholder="Nouveau morceau" aria-label="Titre du morceau" maxlength="80">
+   <button type="submit">Ajouter</button>
+  </form>
+  <div class="add2">
+   <input id="author" placeholder="Compositeur / artiste" aria-label="Compositeur" maxlength="60">
+  </div>
+  <div class="ideas"><h2>Des idées</h2><div class="sugg" id="ideas"></div></div>
+ </div>
+</main>
+<nav class="nav" id="nav" aria-label="Onglets">
+ <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+ <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Morceaux</button>
+ <button data-v="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</button>
+</nav>
 <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="undo">Annuler</button></div>
 
 <script>
@@ -190,10 +234,20 @@ function render(){
  $('#week').innerHTML=w;
  const done=set.has(today());const pb=$('#playBtn');pb.classList.toggle('done',done);pb.textContent=done?'Joué aujourd\'hui ✓':'J\'ai joué aujourd\'hui';
 
+ const have=new Set(S.songs.map(x=>x.title.toLowerCase()));
+ const id=SUGG.map((x,i)=>have.has(x[0].toLowerCase())?'':`<button data-sg="${i}">+ ${esc(x[0])}</button>`).join('');
+ $('#ideas').innerHTML=id||'<span class="meta">Tu as déjà ajouté toutes les idées !</span>';
+ $('#listSub').textContent=S.songs.length?`${learned} appris sur ${S.songs.length}`:'';
+ const dg=S.songs.filter(x=>x.st==='doing'),td=S.songs.filter(x=>x.st==='todo');
+ const nw=(dg.length?dg:td).slice(0,3);
+ $('#nowT').textContent=dg.length?'En cours':'À apprendre ensuite';
+ $('#nowL').innerHTML=nw.length?nw.map(x=>`<li><b>${esc(x.title)}</b><span class="meta">${esc(x.author||'')}</span></li>`).join(''):'<li class="meta">Ajoute un morceau pour commencer.</li>';
+ const lst=S.songs.filter(x=>x.st==='learned'&&x.done).sort((a,b)=>b.done-a.done)[0];
+ $('#last').textContent=lst?`Dernier morceau appris : ${lst.title}`:'';
  const order={doing:0,todo:1,learned:2};
  let L=S.songs.filter(s=>filter==='all'||s.st===filter).sort((a,b)=>order[a.st]-order[b.st]||(b.t||0)-(a.t||0));
  if(!S.songs.length){
-  $('#list').innerHTML=`<li class="empty">Aucun morceau pour l'instant. Ajoute celui que tu travailles, ou pioche une idée :<div class="sugg">${SUGG.map((s,i)=>`<button data-sg="${i}">+ ${esc(s[0])}</button>`).join('')}</div></li>`;return}
+  $('#list').innerHTML=`<li class="empty">Aucun morceau pour l'instant. Va dans l'onglet Ajouter, ou pioche une idée :<div class="sugg">${SUGG.map((s,i)=>`<button data-sg="${i}">+ ${esc(s[0])}</button>`).join('')}</div></li>`;return}
  if(!L.length){$('#list').innerHTML=`<li class="empty">Rien dans cette catégorie.</li>`;return}
  $('#list').innerHTML=L.map(s=>`<li class="song ${s.st}" data-id="${esc(s.id)}">
   <button class="chk" data-a="check" aria-label="${s.st==='learned'?'Marquer comme pas encore appris':'Marquer comme appris'}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -217,7 +271,13 @@ function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const
 function toast(msg,fn){$('#toastTxt').textContent=msg;undoFn=fn;$('#undo').style.display=fn?'':'none';$('#toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function markPlayed(){if(!S.days.includes(today())){S.days.push(today());persistDays()}}
 
-$('#addForm').addEventListener('submit',e=>{e.preventDefault();addSong($('#title').value,$('#author').value);$('#title').value='';$('#author').value='';$('#title').focus()});
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch(e){}}
+$('#goList').addEventListener('click',()=>show('list'));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['home','list','add'].includes(h))show(h)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('#ideas').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const s=SUGG[+b.dataset.sg];addSong(s[0],s[1],2);toast(`« ${s[0]} » ajouté à ta liste`)});
+{const h=(location.hash||'').slice(1);if(['home','list','add'].includes(h))show(h)}
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#title').value.trim();if(!t)return;addSong(t,$('#author').value);$('#title').value='';$('#author').value='';toast(`« ${t} » ajouté à ta liste`);show('list')});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#playBtn').addEventListener('click',()=>{
  if(S.days.includes(today())){S.days=S.days.filter(d=>d!==today());persistDays();render();return}
