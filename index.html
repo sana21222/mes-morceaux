@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mes morceaux de piano</title>
 <meta name="claude:search" content="Un carnet de progression pour apprendre le piano : on ajoute les morceaux qu'on travaille et on les coche quand ils sont appris. Avec niveaux, série de jours de pratique et petit son quand on coche. Ressemble à une to-do list ou un habit tracker dédié à la musique.">
-<meta name="theme-color" content="#4a2f23">
+<meta name="theme-color" content="#ece1d5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Piano">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f4ece4;--ink:#3b271e;--mute:#8a6f60;--line:#e5d6c8;--card:#fffaf5;--red:#8b5a3c;--redsoft:#efe0d2;--hero:#4a2f23;--heroink:#fbf3ea;--heromute:#d9c2b0;--track:#5e3e30}
+:root{color-scheme:light;--bg:#f6f1eb;--ink:#2f2723;--mute:#8f8076;--line:#e8ddd2;--card:#fffdfa;--red:#9c7b66;--redsoft:#efe5db;--hero:#ece1d5;--heroink:#2f2723;--heromute:#8a796d;--track:#f8f3ed}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
@@ -34,10 +34,10 @@ button{cursor:pointer}
 .lvl{font-size:14px;color:var(--heromute);background:var(--track);padding:6px 12px;border-radius:99px}
 .lvl b{color:var(--heroink);font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 18px}
-.stat{background:var(--track);border-radius:18px;padding:12px 14px}.stat .n{font:400 34px/1 'DM Serif Display',serif}
-.stat .l{font-size:13px;color:var(--heromute);margin-top:4px}
+.stat{background:var(--track);border-radius:18px;padding:12px 14px 10px}.stat .n{font:400 34px/1 'DM Serif Display',serif}
+.stat .l{font-size:13px;line-height:1.25;color:var(--heromute);margin-top:4px}
 .bar{height:10px;background:var(--track);border-radius:9px;overflow:hidden;margin-bottom:6px}
-.bar i{display:block;height:100%;width:0;background:#d9a77f;transition:width .6s}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
 .next{font-size:14px;color:var(--heromute);padding-bottom:22px}
 </style>
 <header class="hero">
@@ -49,7 +49,7 @@ button{cursor:pointer}
   <div class="stats">
    <div class="stat"><div class="n" id="sLearned">0</div><div class="l">appris</div></div>
    <div class="stat"><div class="n" id="sDoing">0</div><div class="l">en cours</div></div>
-   <div class="stat"><div class="n" id="sStreak">0</div><div class="l">jours d'affilée</div></div>
+   <div class="stat"><div class="n" id="sStreak">0</div><div class="l">jours de suite</div></div>
   </div>
   <div class="bar"><i id="xp"></i></div>
   <div class="next" id="nextTxt">Coche ton premier morceau appris.</div>
@@ -58,13 +58,13 @@ button{cursor:pointer}
 
 <style>
 .practice{margin:18px auto 0;max-width:760px;padding:0 18px}.practice .wrap{background:var(--card);border-radius:22px;box-shadow:0 2px 0 var(--line)}
-.practice .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
-.week{display:flex;gap:8px}
+.practice .wrap{display:grid;gap:14px;padding-top:16px;padding-bottom:16px}
+.week{display:flex;justify-content:space-between}
 .d{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}
-.d i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}
+.d i{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:block}
 .d.on i{background:var(--red);border-color:var(--red)}
 .d.today{color:var(--ink);font-weight:600}
-.play{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--red);color:var(--red);background:transparent;font-weight:700}
+.play{width:100%;min-height:48px;padding:0 18px;border-radius:99px;border:2px solid var(--red);color:var(--red);background:transparent;font-weight:700}
 .play.done{background:var(--red);color:#fff}
 </style>
 <section class="practice">
@@ -82,8 +82,8 @@ main{padding:20px 0 60px}
 .add button{min-height:50px;padding:0 22px;border:0;border-radius:16px;font-weight:800!important;background:var(--red);color:#fff;font-weight:600}
 .add2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:22px}
 .add2 input{min-height:46px;padding:0 16px;font-size:16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .song{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:var(--card);border-radius:20px;box-shadow:0 2px 0 var(--line)}
@@ -98,13 +98,13 @@ main{padding:20px 0 60px}
 .acts{display:flex;gap:2px}
 .ic{width:40px;height:44px;border:0;background:transparent;border-radius:10px;color:var(--mute);font-size:13px;font-weight:600}
 .ic:hover{background:var(--card);color:var(--ink)}
-.pill{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:600;color:var(--mute)}
+.pill{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12px;font-weight:600;color:var(--mute)}
 .song.doing .pill{background:var(--redsoft);color:var(--red);border-color:transparent}
 .empty{padding:26px 0;color:var(--mute)}
 .sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sugg button{min-height:40px;padding:0 14px;border-radius:99px;border:1px dashed var(--mute);background:transparent;font-size:14px;color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:9;max-width:calc(100% - 24px);font-size:14px}
-.toast.show{transform:translate(-50%,0)}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:9;max-width:calc(100% - 24px);font-size:14px}
+.toast.show{visibility:visible;transform:translate(-50%,0)}
 .toast button{background:transparent;border:0;color:var(--red);font-weight:700;min-height:36px}
 .sync{font-size:12px;color:var(--mute);margin-top:26px}
 .burst{position:fixed;pointer-events:none;z-index:8;font-size:22px;color:var(--red);animation:up 1s ease-out forwards}
@@ -113,7 +113,7 @@ main{padding:20px 0 60px}
 <main>
  <div class="wrap">
   <form class="add" id="addForm" autocomplete="off">
-   <input id="title" placeholder="Nouveau morceau (ex. Clair de lune)" aria-label="Titre du morceau" maxlength="80">
+   <input id="title" placeholder="Nouveau morceau" aria-label="Titre du morceau" maxlength="80">
    <button type="submit">Ajouter</button>
   </form>
   <div class="add2">
